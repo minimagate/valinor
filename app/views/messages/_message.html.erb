@@ -1,0 +1,23 @@
+<article id="<%= dom_id(message) %>" class="message <%= message.role %>" data-status="<%= message.status %>">
+  <% if message.user? %>
+    <div class="prose"><%= prose message.content %></div>
+  <% else %>
+    <% if message.tool_executions.any? %>
+      <details class="tools">
+        <summary><%= message.tool_executions.map { |t| t.name.humanize.downcase }.tally.map { |name, n| n > 1 ? "#{name} ×#{n}" : name }.to_sentence %></summary>
+        <ul>
+          <% message.tool_executions.each do |tool| %>
+            <li><code><%= tool.name %></code> <%= tool.arguments.truncate(160) %> → <%= tool.failed? ? "error: #{tool.error}" : tool.result.to_s.truncate(240) %></li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+    <% if message.content.present? %>
+      <div class="prose"><%= prose message.content %></div>
+    <% elsif message.streaming? %>
+      <p class="quiet waiting">Thinking</p>
+    <% end %>
+    <% if message.status == "stopped" %><p class="quiet">Stopped.</p><% end %>
+    <% if message.status == "failed" %><p class="error" role="alert"><%= message.error.presence || "The answer could not be completed." %></p><% end %>
+  <% end %>
+</article>

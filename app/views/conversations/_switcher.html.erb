@@ -1,0 +1,15 @@
+<%# Reopen an earlier conversation or start a new one. `block` is nil for the course chat. %>
+<% new_path = block ? block_path(block, c: "new") : new_conversation_path(course: course.slug) %>
+<details class="switcher">
+  <summary>Conversations</summary>
+  <ul>
+    <li><%= link_to new_path do %><%= icon "plus", size: 15 %> New conversation<% end %></li>
+    <% conversations.each do |conversation| %>
+      <li>
+        <%= link_to (block ? block_path(block, c: conversation.uid) : conversation_path(conversation)), "aria-current": (conversation == current ? "true" : nil) do %>
+          <span><%= conversation.display_title %></span> <span class="note"><%= conversation_date(conversation) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</details>

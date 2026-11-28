@@ -1,0 +1,26 @@
+<% version = memory.current_version %>
+<section class="memory">
+  <h2><%= heading %></h2>
+  <% if version.nil? || Memory::Schema.blank?(version.content, kind) %>
+    <p class="quiet">Nothing remembered yet.</p>
+  <% else %>
+    <p class="quiet">Version <%= version.number %>, <%= version.created_at.strftime("%b %-d") %></p>
+    <% version.content.except("schema_version").each do |key, value| %>
+      <% next if value.blank? %>
+      <h3><%= key.humanize %></h3>
+      <% if value.is_a?(String) %>
+        <p><%= value %></p>
+      <% else %>
+        <ul>
+          <% value.each do |item| %>
+            <li>
+              <% if item.is_a?(String) %><%= item %>
+              <% elsif item.key?("summary") %><%= item["date"] %> — <%= item["summary"] %><%= " Unresolved: #{item['unresolved']}" if item["unresolved"].present? %>
+              <% else %><%= item["text"] %><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

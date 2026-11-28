@@ -1,0 +1,15 @@
+<h1>Courses</h1>
+<% if @courses.empty? %>
+  <p class="quiet">There are no courses yet. Create one with Claude Code and the <code>create-course</code> skill, or import one with <code>valinor course import</code>.</p>
+<% else %>
+  <ul class="list">
+    <% @courses.each do |course| %>
+      <li>
+        <%= link_to course_path(course) do %>
+          <span class="title"><%= course.title %></span>
+          <% if course.description.present? %><span class="note"><%= course.description %></span><% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

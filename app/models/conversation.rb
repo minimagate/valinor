@@ -16,6 +16,15 @@ class Conversation < ApplicationRecord
 
   scope :newest_first, -> { order(updated_at: :desc, id: :desc) }
 
+  # A tutor job that died (for example the server was stopped) leaves a message
+  # streaming forever; call this when showing the conversation.
+  def self.mark_interrupted(conversation)
+    conversation.messages.where(status: "streaming").where("updated_at < ?", 2.minutes.ago)
+                .update_all(status: "failed", error: "This answer was interrupted. Send your message again.")
+  end
+
+  def busy? = messages.exists?(status: "streaming")
+
   def block_conversation? = block_title.present?
   def block_removed? = block_title.present? && block_id.nil?
 

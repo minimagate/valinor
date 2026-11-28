@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_130003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_130004) do
   create_table "blocks", force: :cascade do |t|
     t.string "uid", null: false
     t.integer "concept_id", null: false
@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_130003) do
     t.integer "consolidated_through_message_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "memory_pinned_at"
     t.index ["block_id"], name: "index_conversations_on_block_id"
     t.index ["course_id"], name: "index_conversations_on_course_id"
     t.index ["course_memory_version_id"], name: "index_conversations_on_course_memory_version_id"

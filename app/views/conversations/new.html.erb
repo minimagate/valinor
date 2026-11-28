@@ -1,0 +1,7 @@
+<%= render "courses/header", course: @course, active: (@block ? nil : :chat) %>
+<% if @block %>
+  <p class="crumbs">About <%= link_to @block.title, block_path(@block) %></p>
+<% else %>
+  <%= render "conversations/switcher", course: @course, block: nil, conversations: @course.conversations.where(block_title: nil).newest_first, current: nil %>
+<% end %>
+<%= render "conversations/thread", course: @course, block: @block, conversation: nil %>

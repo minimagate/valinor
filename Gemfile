@@ -9,7 +9,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "solid_queue"
 gem "solid_cable"
-gem "redcarpet" # Markdown; math spans are protected before it runs, see Markdown::Renderer
+gem "redcarpet" # Markdown; code and math are set aside before it runs, see Prose::Renderer
 gem "bootsnap", require: false
 
 group :development, :test do

@@ -1,0 +1,6 @@
+<% content_for :title, course.title %>
+<h1><%= link_to course.title, course_path(course) %></h1>
+<nav class="tabs" aria-label="Course sections">
+  <%= link_to "Course", course_path(course), "aria-current": (active == :course ? "page" : nil) %>
+  <%= link_to "Chat", chat_course_path(course), "aria-current": (active == :chat ? "page" : nil) %>
+</nav>

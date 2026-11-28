@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Valinor" %></title>
+    <title><%= content_for(:title).presence ? "#{content_for(:title)} · Valinor" : "Valinor" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Valinor">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="color-scheme" content="light">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <%= stylesheet_link_tag "katex.min", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "katex.min", defer: true %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body data-controller="math">
+    <div class="grain" aria-hidden="true"></div>
+    <header class="col bar">
+      <%= link_to root_path, class: "mark", "aria-label": "Valinor, home" do %><span class="logo"></span><% end %>
+      <nav>
+        <%= link_to "Courses", root_path, "aria-current": (current_page?(root_path) ? "page" : nil) %>
+        <%= link_to "Memory", memory_path, "aria-current": (current_page?(memory_path) ? "page" : nil) %>
+      </nav>
+    </header>
+    <main class="col"><%= yield %></main>
   </body>
 </html>

@@ -1,0 +1,18 @@
+<%# One partial for every state: empty, ready, and while the tutor is answering. %>
+<% busy = conversation&.busy? %>
+<div id="<%= conversation ? dom_id(conversation, :composer) : 'composer_new' %>" class="composer">
+  <% if busy %>
+    <%= button_to stop_message_path(conversation.messages.where(status: "streaming").last), class: "stop", form: { data: { turbo_stream: true } }, "aria-label": "Stop" do %>
+      <%= icon "square", size: 16 %> <span>Stop</span>
+    <% end %>
+  <% else %>
+    <%= form_with url: (conversation ? conversation_messages_path(conversation) : conversations_path), data: { controller: "composer", action: "turbo:submit-end->composer#reset" } do |form| %>
+      <% unless conversation %>
+        <% if block %><%= hidden_field_tag :block, block.uid %><% else %><%= hidden_field_tag :course, course.slug %><% end %>
+      <% end %>
+      <%= form.text_area :content, rows: 1, placeholder: (block ? "Ask about this block" : "Ask about the course"), "aria-label": "Message",
+                         data: { composer_target: "input", action: "keydown->composer#key input->composer#grow" }, autofocus: true %>
+      <button type="submit" aria-label="Send"><%= icon "arrow-up", size: 18 %></button>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,8 @@
+<% content_for :title, "Memory" %>
+<h1>Memory</h1>
+<p class="lede">What Valinor remembers about how you study. It is written from your conversations after they pause, and is shown here to read only. To correct it, use <code>valinor memory</code> in the terminal.</p>
+
+<%= render "memories/memory", heading: "How you learn", memory: @global, kind: :global %>
+<% @course_memories.each do |course, memory| %>
+  <%= render "memories/memory", heading: course.title, memory: memory, kind: :course %>
+<% end %>

@@ -1,0 +1,7 @@
+<%= render "courses/header", course: @course, active: (@conversation.block_conversation? ? nil : :chat) %>
+<% if @conversation.block_conversation? %>
+  <p class="crumbs">About “<%= @conversation.block_title %>” (this block has been deleted)</p>
+<% else %>
+  <%= render "conversations/switcher", course: @course, block: nil, conversations: @course.conversations.where(block_title: nil).newest_first, current: @conversation %>
+<% end %>
+<%= render "conversations/thread", course: @course, block: nil, conversation: @conversation %>

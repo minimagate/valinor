@@ -1,0 +1,21 @@
+<% content_for :title, @block.title %>
+<p class="crumbs"><%= link_to @course.title, course_path(@course) %> <span aria-hidden="true">/</span> <%= @block.concept.title %></p>
+<h1><span class="block-icon"><%= icon "box-dashed", size: 22 %></span><%= @block.title %></h1>
+
+<article class="prose block-content"><%= prose @block.content %></article>
+
+<div class="learned-row">
+  <% if @block.learned? %>
+    <p class="quiet">Marked as learned <%= @block.learned_at.strftime("%b %-d") %>.<%= " The block has been edited since." if @block.changed_since_learned? %></p>
+    <%= button_to "Mark as not learned", block_learned_path(@block), method: :delete, class: "text-button" %>
+    <% if @block.changed_since_learned? %><%= button_to "Mark as learned again", block_learned_path(@block), method: :post, class: "text-button" %><% end %>
+  <% else %>
+    <%= button_to "Mark as learned", block_learned_path(@block), method: :post, class: "text-button" %>
+  <% end %>
+</div>
+
+<section class="chat" aria-label="Conversation about this block">
+  <h2>Ask about this block</h2>
+  <%= render "conversations/switcher", course: @course, block: @block, conversations: @conversations, current: @conversation %>
+  <%= render "conversations/thread", course: @course, block: @block, conversation: @conversation %>
+</section>

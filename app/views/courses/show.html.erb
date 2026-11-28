@@ -1,0 +1,23 @@
+<%= render "courses/header", course: @course, active: :course %>
+<% if @course.description.present? %><p class="lede"><%= @course.description %></p><% end %>
+
+<% if @concepts.empty? %>
+  <p class="quiet">This course has no concepts yet.</p>
+<% end %>
+<% @concepts.each do |concept| %>
+  <section class="concept">
+    <h2><%= concept.title %></h2>
+    <ul class="blocks">
+      <% concept.blocks.each do |block| %>
+        <li class="<%= 'learned' if block.learned? %>">
+          <%= link_to block_path(block) do %>
+            <%= icon "box-dashed" %>
+            <span><%= block.title %></span>
+            <% if block.learned? %><span class="sr-only">, marked as learned</span><% end %>
+            <% if block.changed_since_learned? %><span class="note">edited since learned</span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

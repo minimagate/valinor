@@ -1,0 +1,10 @@
+<%# The messages and composer for one conversation, or an empty one that starts on first send. %>
+<% if conversation %>
+  <%= turbo_stream_from conversation %>
+<% end %>
+<div id="messages" class="messages" data-controller="scroll" data-scroll-initial-value="<%= block.nil? %>">
+  <% conversation&.messages&.each do |message| %>
+    <%= render "messages/message", message: message %>
+  <% end %>
+</div>
+<%= render "conversations/composer", conversation: conversation, course: course, block: block %>
