@@ -1,0 +1,86 @@
+---
+import Base from "../layouts/Base.astro";
+import { asset } from "../lib/paths";
+---
+
+<Base>
+    <main>
+        <section class="hero">
+            <div class="col">
+                <span
+                    class="logo"
+                    role="img"
+                    aria-label="Valinor"
+                    style={`--logo: url(${asset("logo.svg")})`}
+                ></span>
+                <p data-words>
+                    <span class="lead" role="heading" aria-level="1">
+                        Valinor is a quiet place to study mathematics.
+                    </span>{" "}
+                    It brings mathematical knowledge, conversation and memory
+                    together in a single environment, designed around the way
+                    understanding develops.
+                </p>
+                <p data-words>
+                    Learning mathematics is not simply a matter of collecting
+                    information. It is the gradual process of turning
+                    unfamiliar statements into things we can reason about
+                    independently. Valinor is built around this process.
+                </p>
+            </div>
+        </section>
+
+        <section class="col" id="blocks">
+            <p data-words>
+                <span class="lead">Knowledge in blocks.</span> Every
+                mathematical statement is a block. Definitions, theorems,
+                propositions and observations are organized into concepts and
+                courses, without unnecessary classifications or complexity.
+            </p>
+        </section>
+
+        <section class="col" id="conversation">
+            <p data-words>
+                <span class="lead">Understanding through conversation.</span>{" "}
+                Every block is a place to think. Ask a question, work through a
+                proof, explore a concrete example, or investigate why a
+                mathematical statement is true. The conversation happens
+                directly alongside the mathematics.
+            </p>
+        </section>
+
+        <section class="col" id="memory">
+            <p data-words>
+                <span class="lead">Memory that develops with you.</span> Valinor
+                maintains an evolving understanding of what you know, what you
+                are still learning, and where you have struggled. A new
+                conversation begins with the continuity of previous study
+                sessions.
+            </p>
+        </section>
+
+        <section class="col" id="local">
+            <p data-words>
+                <span class="lead">A tool that belongs to you.</span> Valinor
+                runs locally. Courses can be created and organized through its
+                command-line interface, while mathematical conversations are
+                powered by an intelligence of your choice.
+            </p>
+        </section>
+
+        <section class="col" id="source">
+            <p data-words>
+                Valinor is built for the quiet, difficult and rewarding work of
+                understanding mathematics.
+            </p>
+            <p class="closing" data-words>
+                <a class="mail" href="https://github.com/minimagate/valinor">
+                    Source on GitHub
+                </a>
+            </p>
+            <footer>
+                <span data-words>© 2026 Valinor</span>
+            </footer>
+        </section>
+    </main>
+</Base>

@@ -1,0 +1,33 @@
+name: CI
+
+# Tests and lint for the Rails app. No secrets: OpenRouter is stubbed in tests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the calculator
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --quiet -r requirements.txt
+      - name: Lint
+        run: bin/rubocop
+      - name: Test
+        run: |
+          bin/rails db:test:prepare
+          bin/rails test
