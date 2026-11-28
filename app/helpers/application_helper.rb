@@ -9,5 +9,8 @@ module ApplicationHelper
 
   def prose(text) = Prose::Renderer.call(text)
 
+  # A title that may contain TeX, as inline HTML.
+  def inline_math(text) = Prose::Renderer.inline(text)
+
   def conversation_date(conversation) = conversation.updated_at.strftime("%b %-d")
 end

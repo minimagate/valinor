@@ -1,15 +1,22 @@
-<%# Reopen an earlier conversation or start a new one. `block` is nil for the course chat. %>
-<% new_path = block ? block_path(block, c: "new") : new_conversation_path(course: course.slug) %>
-<details class="switcher">
-  <summary>Conversations</summary>
-  <ul>
-    <li><%= link_to new_path do %><%= icon "plus", size: 15 %> New conversation<% end %></li>
-    <% conversations.each do |conversation| %>
-      <li>
-        <%= link_to (block ? block_path(block, c: conversation.uid) : conversation_path(conversation)), "aria-current": (conversation == current ? "true" : nil) do %>
-          <span><%= conversation.display_title %></span> <span class="note"><%= conversation_date(conversation) %></span>
-        <% end %>
-      </li>
+<%# Every conversation of the course. Open on an empty new conversation, folded away while reading one. %>
+<% if conversations.any? || current %>
+  <div class="threads">
+    <% if conversations.any? %>
+      <details class="switcher"<%= " open" if current.nil? %>>
+        <summary>Conversations</summary>
+        <ul class="convos dim">
+          <% conversations.each do |conversation| %>
+            <li>
+              <%= link_to conversation_path(conversation), "aria-current": (conversation == current ? "page" : nil) do %>
+                <span class="clip"><%= conversation.display_title %></span><span class="note"><%= conversation_date(conversation) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </details>
     <% end %>
-  </ul>
-</details>
+    <% if current %>
+      <%= link_to new_conversation_path(course: course.slug), class: "quiet-link new-link" do %><%= icon "plus", size: 15 %> New conversation<% end %>
+    <% end %>
+  </div>
+<% end %>

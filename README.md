@@ -17,6 +17,16 @@ it learned when you are. Everything lives in one SQLite database on your machine
 
 Website: <https://minimagate.github.io/valinor/>
 
+<p align="center">
+  <img src="docs/images/outline.png" alt="A course outline: concepts and their blocks, with learned blocks in darker ink" width="49%">
+  <img src="docs/images/block.png" alt="A block: one statement typeset with KaTeX, with a link to ask the tutor about it" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/chat.png" alt="A conversation with the tutor about one block" width="49%">
+  <img src="docs/images/memory.png" alt="The learning memory page" width="49%">
+</p>
+<p align="center"><sub>Screenshots use the bundled example course (<code>examples/group-theory.json</code>); the conversations are illustrative.</sub></p>
+
 ## Requirements
 
 Ruby 3.3 (see `.ruby-version`), Python 3.9+ for the calculator, SQLite, and an
@@ -56,6 +66,8 @@ use two accounts):
 mkdir -p ~/.claude/skills
 for skill in .claude/skills/*; do ln -sfn "$PWD/$skill" ~/.claude/skills/; done
 ```
+
+To try it without writing anything, import the example course: `valinor course import examples/group-theory.json`.
 
 You can also write the course file by hand: see [docs/course-format.md](docs/course-format.md),
 then `valinor course import course.json`.
@@ -100,3 +112,7 @@ bin/valinor doctor
 Architecture: [docs/architecture.md](docs/architecture.md). Contributor notes
 for Claude Code: [CLAUDE.md](CLAUDE.md). The landing page is an Astro site in
 `website/`, deployed to GitHub Pages by `.github/workflows/pages.yml`.
+
+## License
+
+[MIT](LICENSE).

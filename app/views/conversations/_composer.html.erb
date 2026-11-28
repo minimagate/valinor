@@ -6,12 +6,12 @@
       <%= icon "square", size: 16 %> <span>Stop</span>
     <% end %>
   <% else %>
-    <%= form_with url: (conversation ? conversation_messages_path(conversation) : conversations_path), data: { controller: "composer", action: "turbo:submit-end->composer#reset" } do |form| %>
+    <%= form_with url: (conversation ? conversation_messages_path(conversation) : conversations_path), data: { controller: "composer", composer_autofocus_value: true, action: "turbo:submit-end->composer#reset" } do |form| %>
       <% unless conversation %>
         <% if block %><%= hidden_field_tag :block, block.uid %><% else %><%= hidden_field_tag :course, course.slug %><% end %>
       <% end %>
-      <%= form.text_area :content, rows: 1, placeholder: (block ? "Ask about this block" : "Ask about the course"), "aria-label": "Message",
-                         data: { composer_target: "input", action: "keydown->composer#key input->composer#grow" }, autofocus: true %>
+      <%= form.text_area :content, value: local_assigns[:prompt], rows: 1, placeholder: (block ? "Ask about this block" : "Ask about the course"), "aria-label": "Message",
+                         data: { composer_target: "input", action: "keydown->composer#key input->composer#grow" } %>
       <button type="submit" aria-label="Send"><%= icon "arrow-up", size: 18 %></button>
     <% end %>
   <% end %>

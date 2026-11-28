@@ -1,6 +1,6 @@
 <% content_for :title, @block.title %>
-<p class="crumbs"><%= link_to @course.title, course_path(@course) %> <span aria-hidden="true">/</span> <%= @block.concept.title %></p>
-<h1><span class="block-icon"><%= icon "box-dashed", size: 22 %></span><%= @block.title %></h1>
+<%= link_to course_path(@course), class: "block-mark", title: @course.title, "aria-label": "Back to #{@course.title}" do %><%= icon "box-dashed", size: 30 %><% end %>
+<h1 class="block-title"><%= inline_math @block.title %></h1>
 
 <article class="prose block-content"><%= prose @block.content %></article>
 
@@ -14,8 +14,17 @@
   <% end %>
 </div>
 
-<section class="chat" aria-label="Conversation about this block">
-  <h2>Ask about this block</h2>
-  <%= render "conversations/switcher", course: @course, block: @block, conversations: @conversations, current: @conversation %>
-  <%= render "conversations/thread", course: @course, block: @block, conversation: @conversation %>
+<section class="ask" aria-label="Conversations about this block">
+  <%= link_to new_conversation_path(block: @block.uid, prompt: "Help me understand “#{@block.title}”."), class: "quiet-link", target: "_blank", rel: "noopener" do %><%= icon "message-circle", size: 15 %> Ask about this block<% end %>
+  <% if @conversations.any? %>
+    <ul class="convos dim">
+      <% @conversations.each do |conversation| %>
+        <li>
+          <%= link_to conversation_path(conversation), target: "_blank", rel: "noopener" do %>
+            <span class="clip"><%= conversation.display_title %></span><span class="note"><%= conversation_date(conversation) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </section>

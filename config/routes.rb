@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   end
   resources :conversations, only: %i[new create show], param: :uid do
     resources :messages, only: :create
+    get :sync, on: :member
   end
   resources :messages, only: [] do
     post :stop, on: :member

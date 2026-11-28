@@ -1,16 +1,26 @@
 class ConversationsController < ApplicationController
+  PROMPT_LIMIT = 300
+
+  # Every conversation lives in the course Chat tab. A block page links here with
+  # `block` (the conversation will be about it) and a starter `prompt` for the composer.
   def new
     @course = current_course_from_params
     @conversation = nil
     @block = block_param
+    @prompt = params[:prompt].to_s.strip.first(PROMPT_LIMIT).presence
   end
 
   def show
     @conversation = Conversation.find_by!(uid: params[:uid])
     @course = @conversation.course
-    return redirect_to block_path(@conversation.block, c: @conversation.uid) if @conversation.block
-
     Conversation.mark_interrupted(@conversation)
+  end
+
+  # The page asks for this when live updates stop arriving, so a dropped connection never leaves it stuck.
+  def sync
+    @conversation = Conversation.find_by!(uid: params[:uid])
+    Conversation.mark_interrupted(@conversation)
+    render formats: :turbo_stream
   end
 
   def create
@@ -21,7 +31,7 @@ class ConversationsController < ApplicationController
 
     conversation = course.conversations.create!(block: block)
     Message.send_to_tutor!(conversation, content)
-    redirect_to(block ? block_path(block, c: conversation.uid) : conversation_path(conversation), status: :see_other)
+    redirect_to conversation_path(conversation), status: :see_other
   end
 
   private

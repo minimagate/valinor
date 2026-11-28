@@ -53,4 +53,12 @@ class ProseRendererTest < ActiveSupport::TestCase
   test "external links open safely" do
     assert_includes render("[a](https://example.com)"), 'rel="noopener noreferrer"'
   end
+
+  test "inline titles keep their math, escape everything else and never create block markup" do
+    html = Prose::Renderer.inline("Homomorphisms \\(\\mathbb{Z}/n\\mathbb{Z}\\) & <b>x</b>")
+    assert_includes html, 'data-tex="\\mathbb{Z}/n\\mathbb{Z}"'
+    assert_includes html, "&amp; &lt;b&gt;x&lt;/b&gt;"
+    assert_not_includes html, "<p>"
+    assert_not_includes Prose::Renderer.inline("1. First"), "<ol>"
+  end
 end

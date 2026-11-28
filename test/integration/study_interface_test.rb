@@ -61,7 +61,55 @@ class StudyInterfaceTest < ActionDispatch::IntegrationTest
     post conversations_path, params: { block: @block.uid, content: "Explain." }
     conversation = Conversation.last
     assert_equal @block, conversation.block
-    assert_redirected_to block_path(@block, c: conversation.uid)
+    assert_redirected_to conversation_path(conversation)
+    follow_redirect!
+    assert_response :success
+    assert_select "nav.tabs a[aria-current=page]", text: "Chat"
+    assert_select ".crumbs a[href=?]", block_path(@block)
+  end
+
+  test "the block page has no chat, only a link that opens the Chat tab in a new tab with a starter prompt" do
+    get block_path(@block.uid)
+    assert_select "#messages", count: 0
+    assert_select ".composer", count: 0
+    link = css_select(".ask a[target=_blank][rel=noopener]").first
+    assert link
+    uri = URI.parse(link["href"])
+    assert_equal new_conversation_path, uri.path
+    params = Rack::Utils.parse_query(uri.query)
+    assert_equal @block.uid, params["block"]
+    assert_includes params["prompt"], @block.title
+  end
+
+  test "the new conversation page prefills the composer from the prompt, escaped and capped" do
+    get new_conversation_path(block: @block.uid, prompt: "<b>Why</b> #{'x' * 400}")
+    assert_response :success
+    assert_select "input[name=block][value=?]", @block.uid
+    textarea = css_select("textarea[name=content]").first
+    assert_equal ConversationsController::PROMPT_LIMIT, textarea.text.strip.length
+    assert textarea.text.strip.start_with?("<b>Why</b>")
+    assert_no_match(/<b>Why/, response.body)
+
+    get new_conversation_path(course: @course.slug, prompt: "   ")
+    assert_select ".empty", text: "No conversations yet."
+    assert_equal "", css_select("textarea[name=content]").first.text.strip
+  end
+
+  test "block conversations live in the Chat tab and old block links redirect there" do
+    conversation = @course.conversations.create!(block: @block)
+    Message.send_to_tutor!(conversation, "What does this block say?")
+    get conversation_path(conversation.uid)
+    assert_response :success
+    assert_select ".crumbs a[href=?]", block_path(@block)
+
+    get new_conversation_path(course: @course.slug)
+    assert_select ".convos a[href=?]", conversation_path(conversation)
+
+    get block_path(@block.uid, c: conversation.uid)
+    assert_redirected_to conversation_path(conversation)
+
+    get block_path(@block.uid)
+    assert_select ".ask .convos a[href=?][target=_blank]", conversation_path(conversation)
   end
 
   test "empty messages are ignored and a busy conversation refuses a second message" do
@@ -92,6 +140,20 @@ class StudyInterfaceTest < ActionDispatch::IntegrationTest
     assistant.update_columns(updated_at: 5.minutes.ago)
     get conversation_path(conversation.uid)
     assert_equal "failed", assistant.reload.status
+  end
+
+  test "sync returns the current messages and composer so a page that missed live updates catches up" do
+    conversation = @course.conversations.create!
+    _user, assistant = Message.send_to_tutor!(conversation, "Hi")
+    assistant.update_columns(status: "complete", content: "Here is the answer.")
+
+    get sync_conversation_path(conversation.uid), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, "Here is the answer."
+    assert_includes response.body, %(target="messages")
+    assert_includes response.body, %(target="#{ActionView::RecordIdentifier.dom_id(conversation, :composer)}")
+    assert_no_match(/class="stop"/, response.body)
   end
 
   test "the memory page is read-only and renders empty memory" do

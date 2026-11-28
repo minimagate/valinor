@@ -1,7 +1,7 @@
-<%= render "courses/header", course: @course, active: (@block ? nil : :chat) %>
+<%= render "courses/header", course: @course, active: :chat %>
 <% if @block %>
-  <p class="crumbs">About <%= link_to @block.title, block_path(@block) %></p>
-<% else %>
-  <%= render "conversations/switcher", course: @course, block: nil, conversations: @course.conversations.where(block_title: nil).newest_first, current: nil %>
+  <p class="crumbs">About <%= link_to inline_math(@block.title), block_path(@block) %></p>
 <% end %>
-<%= render "conversations/thread", course: @course, block: @block, conversation: nil %>
+<% if @course.conversations.none? %><p class="quiet empty">No conversations yet.</p><% end %>
+<%= render "conversations/switcher", course: @course, conversations: @course.conversations.newest_first, current: nil %>
+<%= render "conversations/thread", course: @course, block: @block, conversation: nil, prompt: @prompt %>
