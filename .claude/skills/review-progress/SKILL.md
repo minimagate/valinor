@@ -32,6 +32,6 @@ Keep it short and concrete:
 ## Rules
 
 - Distinguish what the student **did** (marked learned, asked about) from what you infer. Do not flatter, and do not call something understood because it is marked learned.
-- Do not edit memory, mark blocks learned or unlearned, or change any course unless the user asks. If they ask to correct the memory, use `valinor memory update` with a schema-valid file (see `docs/architecture.md`), never a direct database write.
+- Do not edit memory, mark blocks learned or unlearned, or change any course unless the user asks. If they ask to correct the memory, use `valinor memory update SLUG --file FILE`, never a direct database write. Start from `valinor memory export SLUG --output FILE`, edit that file, and keep its shape: text sections (`general_state`, `current_frontier`, `suggested_continuation`), evidence lists (`established_understanding`, `developing_understanding`, `recurring_difficulties`, `open_questions`, each item `{"text", "evidence": ["blk_…", "cnv_…"]}`), `recent_sessions` and `effective_teaching_approaches`. The command validates it and appends a new version; it fails with exit code 4 and a path-addressed message otherwise.
 - If the memory is empty, say so; it is filled from conversations a few minutes after they end (`valinor memory consolidate SLUG` forces it and needs `OPENROUTER_API_KEY`).
 - Keep the student's conversations and memory private: do not paste them into files that leave the machine.

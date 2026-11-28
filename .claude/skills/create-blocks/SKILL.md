@@ -36,7 +36,7 @@ valinor block update BLK [--title T] [--file F.md] [--source S]
 valinor block move BLK [--concept CPT] --position N
 ```
 
-Write statement files in a temporary directory outside the repository. Many blocks at once: export the course (`valinor course export SLUG --output FILE`), add the new blocks to that file in the right places (keep existing ids), run `valinor course import FILE --merge --validate`, then without `--validate`. `--merge` applies the file's ordering, so start from a full export rather than a file holding only the new blocks (see `docs/course-format.md`).
+Write statement files in a temporary directory outside the repository. Many blocks at once: export the course (`valinor course export SLUG --output FILE`), add the new blocks to that file in the right places (keep existing ids), run `valinor course import FILE --merge --validate`, then without `--validate`. `--merge` applies the file's ordering, so start from a full export rather than a file holding only the new blocks.
 
 ## Rules
 

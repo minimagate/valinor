@@ -46,11 +46,13 @@ class Memory::Consolidator
   def pending_conversations
     budget = TRANSCRIPT_BUDGET
     @course.conversations.order(:id).filter_map do |conversation|
-      messages = conversation.unconsolidated_messages.to_a
-      next unless messages.any?(&:user?)
+      next if conversation.busy? # an answer is still being written; fold it in next time
 
+      messages = conversation.unconsolidated_messages.to_a
       taken = messages.take_while { |message| (budget -= [ message.content.length, MESSAGE_CHARS ].min) >= 0 }
-      { conversation: conversation, messages: taken } if taken.any?
+      # If the budget cut the transcript, end it on a tutor reply so a question is never separated from its answer.
+      taken = (last_reply = taken.rindex(&:assistant?)) ? taken.take(last_reply + 1) : [] if taken.size < messages.size
+      { conversation: conversation, messages: taken } if taken.any?(&:user?)
     end
   end
 

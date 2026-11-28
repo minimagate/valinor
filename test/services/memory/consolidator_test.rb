@@ -48,6 +48,37 @@ class MemoryConsolidatorTest < ActiveSupport::TestCase
     assert_equal @conversation.messages.maximum(:id), @conversation.reload.consolidated_through_message_id
   end
 
+  test "a conversation whose answer is still streaming is left for later, then included whole" do
+    streaming = @conversation.messages.create!(role: "assistant", content: "", status: "streaming")
+    count, client = consolidate
+    assert_equal 0, count
+    assert_empty client.calls
+    assert_equal 0, @conversation.reload.consolidated_through_message_id.to_i
+
+    streaming.update!(content: "Because it is closed under inverses.", status: "complete")
+    _count, client = consolidate(course_answer, global_answer)
+    sent = client.calls.first[:messages].last[:content]
+    assert_includes sent, "Because it is closed under inverses."
+    assert_equal streaming.id, @conversation.reload.consolidated_through_message_id
+  end
+
+  test "a transcript cut by the budget ends on a tutor reply" do
+    chars = Memory::Consolidator::MESSAGE_CHARS
+    long = "y" * chars
+    @conversation.messages.destroy_all
+    @conversation.messages.create!(role: "user", content: "Question one")
+    answer = @conversation.messages.create!(role: "assistant", content: "Answer one", status: "complete")
+    (Memory::Consolidator::TRANSCRIPT_BUDGET / chars + 2).times do
+      @conversation.messages.create!(role: "user", content: long)
+      @conversation.messages.create!(role: "assistant", content: long, status: "complete")
+    end
+    consolidate(course_answer, global_answer)
+    through = @conversation.reload.consolidated_through_message_id
+    assert_operator through, :>=, answer.id
+    assert @conversation.messages.find(through).assistant?
+    assert_operator @conversation.unconsolidated_messages.count, :>, 0
+  end
+
   test "drops evidence ids that do not exist in the course" do
     consolidate(course_answer, global_answer)
     evidence = Memory.for(@course).content["developing_understanding"].first["evidence"]

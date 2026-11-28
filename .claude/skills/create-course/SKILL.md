@@ -13,11 +13,33 @@ Use the `valinor` command. Never touch the database or Rails directly. If `valin
 
 1. **Read the source.** If the user gave files, read them. If they gave only a topic, ask at most one question (level and scope), then proceed with a reasonable scope.
 2. **Plan the outline** before writing any content: 3–12 concepts, ordered so that each depends only on earlier ones, with block titles under each. Show the outline in a few lines and continue unless the user objects. Ask first when the course would be large (more than about 60 blocks).
-3. **Write the course file** to a temporary location outside the repository (for example `$TMPDIR/course.json`), following `docs/course-format.md`:
-   - `format: "valinor.course"`, `version: 1`.
-   - Omit every `id` (`crs_`, `cpt_`, `blk_`); Valinor assigns them.
-   - Omit `learned`.
-   - Order is array order.
+3. **Write the course file** to a temporary location outside the repository (for example `$TMPDIR/course.json`):
+   - Omit every `id` (`crs_`, `cpt_`, `blk_`); Valinor assigns them. Omit `learned`. Order is array order.
+   - `slug` is optional (derived from the title); `description` and `source` are optional.
+   - `content` is Markdown with LaTeX; remember to escape backslashes in JSON (`\\(` in the file is `\(` in the block).
+
+```json
+{
+  "format": "valinor.course",
+  "version": 1,
+  "course": {
+    "title": "Group theory",
+    "description": "First course.",
+    "concepts": [
+      {
+        "title": "Subgroups",
+        "blocks": [
+          {
+            "title": "Lagrange's theorem",
+            "content": "Let \\(G\\) be a finite group and \\(H \\le G\\). Then\n\n$$\n|G| = [G:H]\\,|H|.\n$$",
+            "source": "Lecture 4, p. 12"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 4. **Validate**: `valinor course import FILE --validate`. Fix every reported path and message, then validate again.
 5. **Import**: `valinor course import FILE`. If the slug already exists, stop and ask: either pick another title or use `--merge` deliberately.
 6. **Confirm**: `valinor course show SLUG`, and tell the user the course is available at the app (`valinor start`).

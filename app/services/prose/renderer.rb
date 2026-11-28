@@ -21,7 +21,7 @@ module Prose
     CLOSE = "".freeze
     TOKEN = /#{OPEN}(code|math)(\d+)#{CLOSE}/
 
-    ALLOWED_TAGS = %w[p br em strong del code pre blockquote ul ol li h1 h2 h3 h4 h5 h6 hr a table thead tbody tr th td span div sup sub].freeze
+    ALLOWED_TAGS = %w[p br em strong del code pre blockquote ul ol li h1 h2 h3 h4 h5 h6 hr a table thead tbody tr th td span sup sub].freeze
     ALLOWED_ATTRIBUTES = %w[href title class data-tex].freeze
 
     def self.call(text) = new.call(text)
