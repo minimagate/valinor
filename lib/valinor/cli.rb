@@ -22,6 +22,9 @@ module Valinor
       desc "conversation SUBCOMMAND", "List, show and export conversations"
       subcommand "conversation", ConversationCommands
 
+      desc "memory SUBCOMMAND", "Show, consolidate, edit and reset learning memory"
+      subcommand "memory", MemoryCommands
+
       desc "setup", "Install gems, the Python calculator and the database"
       def setup = nil # handled in bin/valinor before Rails loads
 
