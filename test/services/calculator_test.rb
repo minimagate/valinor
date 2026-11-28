@@ -53,11 +53,12 @@ class CalculatorTest < ActiveSupport::TestCase
     assert_operator Time.now - started, :<, Calculator::TIMEOUT + 4
   end
 
-  test "the child process does not receive the API key" do
+  test "works while the API key is set in the parent environment" do
+    previous = ENV["OPENROUTER_API_KEY"]
     ENV["OPENROUTER_API_KEY"] = "sk-test-secret"
     assert calc(operation: "evaluate", expression: "1+1").ok
   ensure
-    ENV.delete("OPENROUTER_API_KEY")
+    ENV["OPENROUTER_API_KEY"] = previous
   end
 
   test "ruby and python agree on the operation list" do
