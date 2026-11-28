@@ -1,0 +1,2 @@
+<%= turbo_stream.update "messages" do %><%= render partial: "messages/message", collection: @conversation.messages, as: :message %><% end %>
+<%= turbo_stream.replace dom_id(@conversation, :composer), partial: "conversations/composer", locals: { conversation: @conversation, course: @conversation.course, block: @conversation.block } %>

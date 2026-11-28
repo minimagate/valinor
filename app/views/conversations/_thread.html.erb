@@ -2,9 +2,9 @@
 <% if conversation %>
   <%= turbo_stream_from conversation %>
 <% end %>
-<div id="messages" class="messages" data-controller="scroll" data-scroll-initial-value="<%= block.nil? %>">
+<div id="messages" class="messages" data-controller="scroll<%= ' sync' if conversation %>" data-scroll-initial-value="true"<% if conversation %> data-sync-url-value="<%= sync_conversation_path(conversation) %>"<% end %>>
   <% conversation&.messages&.each do |message| %>
     <%= render "messages/message", message: message %>
   <% end %>
 </div>
-<%= render "conversations/composer", conversation: conversation, course: course, block: block %>
+<%= render "conversations/composer", conversation: conversation, course: course, block: block, prompt: local_assigns[:prompt] %>

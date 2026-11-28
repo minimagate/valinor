@@ -26,6 +26,9 @@ module Prose
 
     def self.call(text) = new.call(text)
 
+    # For titles and other single lines: no Markdown, no block elements, just escaped text with math.
+    def self.inline(text) = new.inline(text)
+
     def call(text)
       @code = []
       @math = []
@@ -33,6 +36,11 @@ module Prose
       source = source.gsub(TOKEN) { Regexp.last_match(1) == "code" ? @code[Regexp.last_match(2).to_i] : Regexp.last_match(0) }
       html = sanitize(markdown.render(source))
       html.gsub(TOKEN) { Regexp.last_match(1) == "math" ? @math[Regexp.last_match(2).to_i] : "" }.html_safe
+    end
+
+    def inline(text)
+      @math = []
+      ERB::Util.html_escape(stash_math(text.to_s)).gsub(TOKEN) { @math[Regexp.last_match(2).to_i] }.html_safe
     end
 
     private

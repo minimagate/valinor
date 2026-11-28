@@ -6,13 +6,13 @@
 <% end %>
 <% @concepts.each do |concept| %>
   <section class="concept">
-    <h2><%= concept.title %></h2>
-    <ul class="blocks">
+    <h2><%= inline_math concept.title %></h2>
+    <ul class="blocks dim">
       <% concept.blocks.each do |block| %>
         <li class="<%= 'learned' if block.learned? %>">
           <%= link_to block_path(block) do %>
             <%= icon "box-dashed" %>
-            <span><%= block.title %></span>
+            <span class="clip" data-controller="clip"><span class="clip-text"><%= inline_math block.title %></span></span>
             <% if block.learned? %><span class="sr-only">, marked as learned</span><% end %>
             <% if block.changed_since_learned? %><span class="note">edited since learned</span><% end %>
           <% end %>

@@ -1,7 +1,8 @@
-<%= render "courses/header", course: @course, active: (@conversation.block_conversation? ? nil : :chat) %>
-<% if @conversation.block_conversation? %>
-  <p class="crumbs">About “<%= @conversation.block_title %>” (this block has been deleted)</p>
-<% else %>
-  <%= render "conversations/switcher", course: @course, block: nil, conversations: @course.conversations.where(block_title: nil).newest_first, current: @conversation %>
+<%= render "courses/header", course: @course, active: :chat %>
+<% if @conversation.block %>
+  <p class="crumbs">About <%= link_to inline_math(@conversation.block.title), block_path(@conversation.block) %></p>
+<% elsif @conversation.block_removed? %>
+  <p class="crumbs">About “<%= inline_math @conversation.block_title %>” (this block has been deleted)</p>
 <% end %>
-<%= render "conversations/thread", course: @course, block: nil, conversation: @conversation %>
+<%= render "conversations/switcher", course: @course, conversations: @course.conversations.newest_first, current: @conversation %>
+<%= render "conversations/thread", course: @course, block: @conversation.block, conversation: @conversation %>

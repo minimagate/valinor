@@ -8,9 +8,9 @@ class CoursesController < ApplicationController
     @concepts = @course.concepts.includes(:blocks)
   end
 
-  # The Chat tab: the latest course conversation, or an empty one to start.
+  # The Chat tab: the latest conversation, or an empty one to start.
   def chat
-    latest = current_course.conversations.where(block_id: nil, block_title: nil).newest_first.first
+    latest = current_course.conversations.newest_first.first
     redirect_to latest ? conversation_path(latest) : new_conversation_path(course: current_course.slug)
   end
 end
