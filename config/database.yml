@@ -1,0 +1,22 @@
+# Valinor is a local, single-user application. Development is its only runtime
+# environment, so there is deliberately no production configuration.
+default: &default
+  adapter: sqlite3
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Puma, the Solid Queue worker and Solid Cable all write concurrently.
+  timeout: 5000
+
+development:
+  primary:
+    <<: *default
+    database: storage/development.sqlite3
+  queue:
+    <<: *default
+    database: storage/development_queue.sqlite3
+  cable:
+    <<: *default
+    database: storage/development_cable.sqlite3
+
+test:
+  <<: *default
+  database: storage/test.sqlite3

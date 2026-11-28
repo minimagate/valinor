@@ -1,0 +1,12 @@
+# Jobs run in a separate Solid Queue process, so broadcasts must cross
+# processes: the in-process `async` adapter would never reach the browser.
+development:
+  adapter: solid_cable
+  connects_to:
+    database:
+      writing: cable
+  polling_interval: 0.1.seconds
+  message_retention: 1.day
+
+test:
+  adapter: test
